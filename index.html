@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NutriTrack" />
+  <meta name="description" content="Control de calorías, peso y consistencia diaria." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet" />
+  <title>NutriTrack</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ════════════════════ SETUP SCREEN ════════════════════ -->
+<div id="setup-screen" class="screen hidden">
+  <div class="setup-wrap">
+    <div class="setup-brand">
+      <div class="brand-glyph">◈</div>
+      <h1 class="brand-name">NutriTrack</h1>
+      <p class="brand-tagline">Tu compañero para alcanzar tu peso ideal</p>
+    </div>
+    <div class="setup-card">
+      <div class="setup-step" id="step-1">
+        <div class="step-num">Paso 1 de 3</div>
+        <h2 class="step-title">¿Cuánto pesás hoy?</h2>
+        <input type="text" id="s-cur-weight" class="big-input" placeholder="92,5" inputmode="decimal" />
+        <span class="input-hint">kilogramos</span>
+        <button class="btn-next" id="btn-step1">Continuar →</button>
+      </div>
+      <div class="setup-step hidden" id="step-2">
+        <div class="step-num">Paso 2 de 3</div>
+        <h2 class="step-title">¿Cuál es tu peso objetivo?</h2>
+        <input type="text" id="s-tgt-weight" class="big-input" placeholder="80,0" inputmode="decimal" />
+        <span class="input-hint">kilogramos</span>
+        <button class="btn-next" id="btn-step2">Continuar →</button>
+      </div>
+      <div class="setup-step hidden" id="step-3">
+        <div class="step-num">Paso 3 de 3</div>
+        <h2 class="step-title">¿Meta de calorías diaria?</h2>
+        <input type="text" id="s-cal-goal" class="big-input" placeholder="1500" inputmode="numeric" />
+        <span class="input-hint">kcal por día</span>
+        <button class="btn-primary btn-full" id="btn-start">Comenzar mi viaje 🚀</button>
+      </div>
+    </div>
+    <div class="setup-dots">
+      <span class="dot active" id="dot-1"></span>
+      <span class="dot" id="dot-2"></span>
+      <span class="dot" id="dot-3"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ APP SCREEN ════════════════════ -->
+<div id="app-screen" class="screen hidden">
+
+  <!-- Fixed header -->
+  <header class="app-header">
+    <div class="hdr-left">
+      <span class="hdr-glyph">◈</span>
+      <span class="hdr-title">NutriTrack</span>
+    </div>
+    <div class="hdr-right">
+      <button class="icon-btn" id="notif-btn" title="Notificaciones">🔔</button>
+      <button class="icon-btn" id="menu-btn" title="Menú">⋯</button>
+    </div>
+  </header>
+
+  <!-- Motivation ribbon -->
+  <div class="motive-ribbon">
+    <span class="motive-quote" id="motive-text"></span>
+  </div>
+
+  <!-- Bottom tab bar -->
+  <nav class="tab-bar">
+    <button class="tab active" data-tab="home">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-lbl">Inicio</span>
+    </button>
+    <button class="tab" data-tab="progress">
+      <span class="tab-icon">📈</span>
+      <span class="tab-lbl">Progreso</span>
+    </button>
+    <button class="tab" data-tab="calendar">
+      <span class="tab-icon">📅</span>
+      <span class="tab-lbl">Calendario</span>
+    </button>
+    <button class="tab" data-tab="awards">
+      <span class="tab-icon">🏆</span>
+      <span class="tab-lbl">Logros</span>
+    </button>
+  </nav>
+
+  <!-- ── Tab: HOME ── -->
+  <main class="tab-panel active" id="panel-home">
+    <div class="panel-inner">
+      <div class="date-chip" id="today-date"></div>
+
+      <!-- Weight + Streak row -->
+      <div class="row-2">
+        <!-- Weight card -->
+        <div class="card card-weight">
+          <div class="card-label">Peso actual</div>
+          <div class="weight-num" id="cur-weight-disp">—</div>
+          <div class="card-sub" id="tgt-weight-disp">Objetivo: —</div>
+          <div class="weight-diff" id="weight-diff"></div>
+          <button class="btn-sm-green mt-auto" id="log-weight-btn">Registrar peso</button>
+        </div>
+        <!-- Streak card -->
+        <div class="card card-streak">
+          <div class="card-label">Racha</div>
+          <div class="streak-emoji">🔥</div>
+          <div class="streak-num" id="streak-disp">0</div>
+          <div class="card-sub">días seguidos</div>
+        </div>
+      </div>
+
+      <!-- Calories card -->
+      <div class="card card-cals">
+        <div class="cals-top">
+          <div>
+            <div class="card-label">Calorías de hoy</div>
+            <div class="cals-nums">
+              <span id="cals-consumed" class="cals-big">0</span>
+              <span class="cals-sep"> / </span>
+              <span id="cals-goal-disp">—</span>
+              <span class="cals-unit"> kcal</span>
+            </div>
+          </div>
+          <div class="cals-badge" id="cals-pct">0%</div>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="prog-fill"></div>
+        </div>
+        <div class="cals-warn hidden" id="cals-warn">⚠️ Superaste tu meta de calorías hoy</div>
+        <div class="macro-row" id="macro-row">
+          <div class="macro-item" id="mac-desayuno"><span class="mac-dot"></span>Desayuno <span>—</span></div>
+          <div class="macro-item" id="mac-almuerzo"><span class="mac-dot"></span>Almuerzo <span>—</span></div>
+          <div class="macro-item" id="mac-merienda"><span class="mac-dot"></span>Merienda <span>—</span></div>
+          <div class="macro-item" id="mac-cena"><span class="mac-dot"></span>Cena <span>—</span></div>
+        </div>
+      </div>
+
+      <!-- Meal buttons -->
+      <div class="section-head">Registrar comidas</div>
+      <div class="meals-grid">
+        <button class="meal-card" id="mc-desayuno" data-meal="desayuno">
+          <span class="meal-emoji">☀️</span>
+          <span class="meal-lbl">Desayuno</span>
+          <span class="meal-kcal" id="mk-desayuno">—</span>
+        </button>
+        <button class="meal-card" id="mc-almuerzo" data-meal="almuerzo">
+          <span class="meal-emoji">🍽️</span>
+          <span class="meal-lbl">Almuerzo</span>
+          <span class="meal-kcal" id="mk-almuerzo">—</span>
+        </button>
+        <button class="meal-card" id="mc-merienda" data-meal="merienda">
+          <span class="meal-emoji">☕</span>
+          <span class="meal-lbl">Merienda</span>
+          <span class="meal-kcal" id="mk-merienda">—</span>
+        </button>
+        <button class="meal-card" id="mc-cena" data-meal="cena">
+          <span class="meal-emoji">🌙</span>
+          <span class="meal-lbl">Cena</span>
+          <span class="meal-kcal" id="mk-cena">—</span>
+        </button>
+      </div>
+
+      <div class="spacer-lg"></div>
+    </div>
+  </main>
+
+  <!-- ── Tab: PROGRESS ── -->
+  <main class="tab-panel hidden" id="panel-progress">
+    <div class="panel-inner">
+      <div class="section-head first">Historial de peso</div>
+      <div class="card card-chart">
+        <canvas id="weight-chart"></canvas>
+        <div class="chart-empty hidden" id="chart-empty">
+          <span>Sin datos aún</span><br/>
+          <small>Registrá tu peso para ver el progreso</small>
+        </div>
+      </div>
+
+      <div class="section-head">Estadísticas</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-days">0</div>
+          <div class="stat-lbl">Días registrados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-meals">0</div>
+          <div class="stat-lbl">Comidas logueadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-best-streak">0</div>
+          <div class="stat-lbl">Mejor racha</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-kg-lost">0</div>
+          <div class="stat-lbl">kg perdidos</div>
+        </div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+  </main>
+
+  <!-- ── Tab: CALENDAR ── -->
+  <main class="tab-panel hidden" id="panel-calendar">
+    <div class="panel-inner">
+      <div class="section-head first">Consistencia</div>
+      <div class="card">
+        <div class="cal-legend">
+          <span class="leg-item"><span class="leg-dot green"></span>Dentro del objetivo</span>
+          <span class="leg-item"><span class="leg-dot red"></span>Excedido</span>
+          <span class="leg-item"><span class="leg-dot gray"></span>Sin datos</span>
+        </div>
+        <div class="consistency-grid" id="consistency-grid"></div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+  </main>
+
+  <!-- ── Tab: AWARDS ── -->
+  <main class="tab-panel hidden" id="panel-awards">
+    <div class="panel-inner">
+      <div class="section-head first">Tus logros</div>
+      <div class="awards-list" id="awards-list"></div>
+      <div class="spacer-lg"></div>
+    </div>
+  </main>
+
+</div><!-- end app-screen -->
+
+<!-- ════════════════════ MODAL ════════════════════ -->
+<div id="modal" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-drag"></div>
+    <div class="modal-title" id="modal-title">Título</div>
+    <input type="text" id="modal-input" class="modal-input" placeholder="0" inputmode="decimal" />
+    <div class="modal-hint" id="modal-hint"></div>
+    <div class="modal-row">
+      <button class="btn-outline" id="modal-cancel">Cancelar</button>
+      <button class="btn-primary" id="modal-confirm">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ MENU ════════════════════ -->
+<div id="side-menu" class="side-menu hidden">
+  <div class="menu-sheet">
+    <div class="menu-item" id="menu-reset">
+      <span>🗑️</span> Reiniciar progreso
+    </div>
+    <div class="menu-item menu-close-btn" id="menu-close">
+      <span>✕</span> Cerrar
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ RESET CONFIRM ════════════════════ -->
+<div id="reset-modal" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-drag"></div>
+    <div class="modal-title">¿Reiniciar todo?</div>
+    <p class="modal-body">Se borrarán todos tus datos. Esta acción no tiene vuelta atrás.</p>
+    <div class="modal-row">
+      <button class="btn-outline" id="reset-cancel">Cancelar</button>
+      <button class="btn-danger" id="reset-confirm">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ TOAST ════════════════════ -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
